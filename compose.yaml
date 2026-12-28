@@ -1,0 +1,70 @@
+# Wingbits Coverage Lab with Docker Compose.
+#
+# 1. Optional: a .env file beside this one changes settings (see .env.example).
+# 2. docker compose up -d
+# 3. Open http://<this machine>:8505/
+#
+# To upgrade: docker compose pull && docker compose up -d
+# To build the image from this folder's source instead:
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build
+#
+# Data is kept in the named volume coverage-lab-data, so it survives updates.
+services:
+  coverage-lab:
+    # Ready-made for amd64 and arm64 (Raspberry Pi 4 and 5 with a 64-bit OS).
+    # "latest" is the newest release; "edge" follows the main branch.
+    image: ghcr.io/wingbits/coverage-lab:latest
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the container: keep the database in the volume.
+      DATA_DIR: /data
+      PORT: "8505"
+    ports:
+      # To change the port people use, change the first number only.
+      # "8505:8505" opens it on every network this machine is on, and Docker's
+      # rules go around firewalls like ufw. To open it on one only, put that
+      # address first: "192.168.1.20:8505:8505" (the LAN), or
+      # "127.0.0.1:8505:8505" (this machine only).
+      - "8505:8505"
+    volumes:
+      - coverage-lab-data:/data
+      # This machine's time zone, for hours and days (TIME_ZONE overrides it).
+      - /etc/localtime:/etc/localtime:ro
+    # Time to save the unfinished periods on stop.
+    stop_grace_period: 30s
+    # Docker keeps logs forever by default: cap them at 10 MB (two 5 MB files).
+    # The log is small (about 10 MB a year), so this only stops slow growth.
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    # Locked down: the container can write only to its data volume and /tmp,
+    # has no Linux capabilities (it needs none) and can't gain any.
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    # To cap memory, uncomment this. Two stations use about 200 MB, with peaks
+    # near 450 MB at startup, and each station adds more. Too low a limit gets
+    # the container killed, so leave plenty of room.
+    # mem_limit: 1g
+    # Running on the same Linux machine as the receiver (e.g. a Pi station) and
+    # FEED is localhost? Use the host's network instead of the ports above:
+    # network_mode: host
+    # That also lets the address Test on the page reach everything this machine
+    # can, including services only listening on localhost: lock the page
+    # (LOCK_SETTINGS=on) if others can open it.
+
+volumes:
+  coverage-lab-data:
+    # A fixed name, the same whatever folder this file is in (and the same as
+    # the docker run line in the README uses).
+    name: coverage-lab-data

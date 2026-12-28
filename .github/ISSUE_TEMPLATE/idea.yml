@@ -1,0 +1,11 @@
+name: Idea
+description: Something it could do, or do better
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like to see, and what it would help you find out about your receiver.
+    validations:
+      required: true

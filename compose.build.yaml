@@ -1,0 +1,6 @@
+# Build the image from this folder's source instead of pulling the ready-made one:
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build
+services:
+  coverage-lab:
+    build: .
+    image: coverage-lab:local

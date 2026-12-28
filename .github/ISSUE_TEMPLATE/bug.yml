@@ -1,0 +1,36 @@
+name: Bug
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Coverage Lab version
+      description: Shown in Settings (the gear at the top right).
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: Receiver software
+      description: readsb, tar1090 or dump1090-fa, and its version if you know it. Shown on the Stations page.
+  - type: dropdown
+    id: install
+    attributes:
+      label: How it runs
+      options:
+        - Docker
+        - Without Docker (Node)
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or log lines
+      description: Leave out anything that shows where your receiver is, such as addresses or coordinates.
